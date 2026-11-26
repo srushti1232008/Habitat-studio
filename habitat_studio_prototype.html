@@ -1,1 +1,167 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Habitat Studio — Space Habitat Layout Designer</title>
+<style>
+:root{--navy:#102d5c;--blue:#dceeff;--mint:#bdeBDD;--lav:#e6d9fa;--yellow:#fff0d1;--ink:#162a48;--muted:#657894;--line:#c7d9ee;--bg:#f4f8fd;--white:#fff;--good:#16866a;--warn:#c17a18;--bad:#bd4b56}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+header{background:linear-gradient(110deg,#0c244b,#173d73);color:#fff;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:15px;box-shadow:0 5px 20px #18375a22}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;border:1px solid #8fb8e8;border-radius:13px;display:grid;place-items:center;background:#ffffff15;font-size:22px}
+h1{font-size:20px;margin:0;letter-spacing:.2px}header p{margin:2px 0 0;color:#c9ddf5;font-size:12px}.head-actions{display:flex;gap:8px;flex-wrap:wrap}
+button,select,input{font:inherit}button{border:0;border-radius:9px;padding:9px 13px;font-weight:650;cursor:pointer;background:#eaf3ff;color:var(--navy);transition:.15s}button:hover{filter:brightness(.96);transform:translateY(-1px)}button.primary{background:#8ed9c5;color:#103e43}button.ghost{background:#ffffff17;color:white;border:1px solid #ffffff44}button.danger{background:#fff0f0;color:#a43c48}button.small{padding:6px 9px;font-size:12px}
+main{max-width:1500px;margin:auto;padding:18px;display:grid;grid-template-columns:260px minmax(430px,1fr) 300px;gap:16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 5px 18px #18375a0b;overflow:hidden}
+.panel-head{padding:13px 15px;border-bottom:1px solid #e7eff8;display:flex;align-items:center;justify-content:space-between}.panel-head h2{font-size:14px;margin:0;color:var(--navy)}.panel-body{padding:14px}
+.field{margin-bottom:13px}.field label{display:block;font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:5px}.field input,.field select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdff;color:var(--ink);outline:none}.field input:focus,.field select:focus{border-color:#6098d3;box-shadow:0 0 0 3px #dceeff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.divider{height:1px;background:#e9f0f8;margin:14px 0}.zone-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}.zone-add{display:flex;align-items:center;gap:7px;text-align:left;padding:8px;border:1px solid var(--line);background:#f8fbff;font-size:12px}.swatch{width:10px;height:10px;border-radius:3px;flex:none}.hint{font-size:11px;color:var(--muted);margin:9px 0 0}
+.workspace{min-width:0}.workspace .panel-body{padding:12px}.toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap}.toolbar-left,.toolbar-right{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.pill{font-size:11px;color:#416185;background:#edf5ff;border:1px solid #d5e5f7;border-radius:99px;padding:5px 9px}
+.canvas-wrap{background:radial-gradient(circle at 50% 35%,#f8fcff,#eaf3fd);border:1px solid #c7d9ee;border-radius:12px;padding:12px;overflow:auto}
+#habitat{position:relative;width:100%;min-width:490px;aspect-ratio:1.5/1;background-color:#f9fcff;background-image:linear-gradient(#d8e6f5 1px,transparent 1px),linear-gradient(90deg,#d8e6f5 1px,transparent 1px);background-size:4.1667% 6.25%;border:3px solid #537ca9;border-radius:46% / 18%;box-shadow:inset 0 0 0 7px #e2edf8, inset 0 0 0 9px #a9c3df;overflow:hidden;touch-action:none}
+#habitat.dome{border-radius:50% 50% 16px 16px / 38% 38% 16px 16px}
+#habitat.rectangle{border-radius:13px}
+#habitat:before{content:"";position:absolute;inset:7px;border:1px dashed #8eaccd;border-radius:inherit;pointer-events:none}
+.zone{position:absolute;border:2px solid #547da9;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:5px;cursor:grab;user-select:none;box-shadow:0 3px 8px #1a41651b;min-width:4%;min-height:5%;z-index:2;touch-action:none}
+.zone strong{font-size:clamp(10px,1.15vw,14px);line-height:1.2}.zone small{font-size:10px;opacity:.75}.zone.selected{outline:3px solid #1e67ad;outline-offset:2px;z-index:5}.zone .resize{position:absolute;width:13px;height:13px;right:-5px;bottom:-5px;background:var(--navy);border:2px solid white;border-radius:4px;cursor:nwse-resize}
+.exit{position:absolute;bottom:0;left:43%;width:14%;height:8%;background:#173d73;color:white;border:2px solid #8ab9e7;border-radius:7px 7px 0 0;display:grid;place-items:center;font-size:11px;font-weight:800;z-index:4}
+.path-overlay{position:absolute;inset:0;pointer-events:none;z-index:1}.canvas-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:8px}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.metric{background:#f6faff;border:1px solid #e1edf8;border-radius:10px;padding:10px}.metric span{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;font-weight:750;letter-spacing:.5px}.metric strong{font-size:20px;color:var(--navy)}
+.score-card{background:linear-gradient(135deg,#102d5c,#23558b);border-radius:12px;color:white;padding:14px;margin-bottom:12px}.score-top{display:flex;justify-content:space-between;align-items:center}.score-num{font-size:34px;font-weight:800}.score-card small{color:#d1e4f8}.bar{height:7px;background:#ffffff30;border-radius:10px;margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:#8ed9c5;border-radius:10px;width:0}
+.checks{display:flex;flex-direction:column;gap:7px}.check{display:flex;gap:8px;padding:8px;border-radius:8px;background:#f8fbff;border:1px solid #e6eef7;font-size:11px}.dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex:none}.ok .dot{background:var(--good)}.warning .dot{background:var(--warn)}.bad .dot{background:var(--bad)}
+.tip{padding:10px;border-radius:9px;background:#fff8e9;border:1px solid #f4dfb4;color:#76511d;font-size:11px;margin-top:10px}
+.saved-list{display:flex;flex-direction:column;gap:6px}.saved-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px;border:1px solid #e3edf7;border-radius:8px;font-size:11px}
+.compare{display:none;margin:0 18px 18px;max-width:1500px;background:white;border:1px solid var(--line);border-radius:14px;padding:14px}.compare.show{display:block}.compare table{width:100%;border-collapse:collapse;font-size:12px}.compare th,.compare td{padding:9px;border-bottom:1px solid #e7eff8;text-align:left}.compare th{color:var(--navy);background:#f4f8fd}
+footer{text-align:center;color:#7c8da5;font-size:10px;padding:0 15px 18px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#102d5c;color:white;padding:10px 16px;border-radius:10px;box-shadow:0 5px 20px #0002;opacity:0;pointer-events:none;transition:.2s;z-index:20}.toast.show{opacity:1}
+@media(max-width:1050px){main{grid-template-columns:230px minmax(380px,1fr)}.rightcol{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.rightcol .panel{height:max-content}}
+@media(max-width:700px){header{align-items:flex-start;flex-direction:column}main{display:flex;flex-direction:column;padding:10px}.rightcol{display:flex;flex-direction:column}.compare{margin:10px}.head-actions button{font-size:11px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="logo">✦</div><div><h1>HABITAT STUDIO</h1><p>Space Habitat Layout Designer · Interactive MVP</p></div></div>
+ <div class="head-actions">
+  <button class="ghost" id="resetBtn">Reset layout</button>
+  <button class="ghost" id="exportBtn">Export JSON ↓</button>
+  <button class="primary" id="saveBtn">Save design</button>
+ </div>
+</header>
+<main>
+ <aside class="panel">
+  <div class="panel-head"><h2>MISSION CONFIGURATION</h2><span class="pill">01 / SETUP</span></div>
+  <div class="panel-body">
+   <div class="field"><label for="mission">Mission name</label><input id="mission" value="Mars Surface Mission"></div>
+   <div class="two">
+    <div class="field"><label for="crew">Crew size</label><input id="crew" type="number" min="1" max="20" value="4"></div>
+    <div class="field"><label for="duration">Duration (days)</label><input id="duration" type="number" min="1" max="2000" value="180"></div>
+   </div>
+   <div class="field"><label for="shape">Habitat shape</label><select id="shape"><option value="cylinder">Cylinder</option><option value="dome">Dome</option><option value="rectangle">Rectangle</option></select></div>
+   <div class="field"><label for="height">Interior height (m)</label><input id="height" type="number" min="1" max="8" step=".1" value="2.5"></div>
+   <div class="divider"></div>
+   <div class="panel-head" style="padding:0 0 10px;border:0"><h2>ZONE PALETTE</h2><span class="pill">02 / ADD</span></div>
+   <div class="zone-list" id="palette"></div>
+   <p class="hint">Select a zone to add it to the floorplan. Drag to move; use the corner handle to resize. Select a zone and press Delete to remove it.</p>
+   <div class="divider"></div>
+   <div class="field"><label for="selectedInfo">Selected zone</label><input id="selectedInfo" value="None selected" readonly></div>
+   <button class="danger small" id="deleteBtn" style="width:100%">Delete selected zone</button>
+  </div>
+ </aside>
+ <section class="panel workspace">
+  <div class="panel-head"><h2>INTERACTIVE HABITAT FLOORPLAN</h2><span class="pill">03 / DESIGN CANVAS</span></div>
+  <div class="panel-body">
+   <div class="toolbar"><div class="toolbar-left"><span class="pill">24 × 16 grid</span><span class="pill">Snap-to-grid enabled</span></div><div class="toolbar-right"><button class="small" id="pathsBtn">Show exit paths</button><button class="small" id="compareBtn">Compare saved</button></div></div>
+   <div class="canvas-wrap"><div id="habitat"><svg class="path-overlay" id="pathSvg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><div class="exit">⇩ EMERGENCY EXIT</div></div></div>
+   <div class="canvas-foot"><span>Grid cell ≈ 1 m² · Illustrative 2D planning view</span><span id="zoneCount">7 zones placed</span></div>
+  </div>
+ </section>
+ <aside class="rightcol">
+  <section class="panel">
+   <div class="panel-head"><h2>LIVE HABITABILITY SCORE</h2><span class="pill">04 / ANALYZE</span></div>
+   <div class="panel-body">
+    <div class="score-card"><div class="score-top"><div><small>DESIGN SCORE</small><div class="score-num"><span id="score">0</span><small>/100</small></div></div><div style="font-size:27px">◈</div></div><div class="bar"><i id="scoreBar"></i></div><small id="scoreLabel">Calculating layout quality…</small></div>
+    <div class="metric-grid">
+     <div class="metric"><span>Zones</span><strong id="metricZones">7</strong></div>
+     <div class="metric"><span>Conflicts</span><strong id="metricConflicts">0</strong></div>
+     <div class="metric"><span>Volume / crew</span><strong id="metricVolume">—</strong></div>
+     <div class="metric"><span>Exit access</span><strong id="metricExit">—</strong></div>
+    </div>
+    <div class="divider"></div><div class="panel-head" style="padding:0 0 9px;border:0"><h2>VALIDATION & FEEDBACK</h2></div>
+    <div class="checks" id="checks"></div>
+    <div class="tip" id="tip">Move or resize a zone to see live design feedback.</div>
+   </div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><h2>SAVED DESIGNS</h2><span class="pill">05 / LIBRARY</span></div>
+   <div class="panel-body"><div class="saved-list" id="savedList"><span class="hint">No saved designs yet.</span></div><p class="hint">Saved locally in this browser using localStorage.</p></div>
+  </section>
+ </aside>
+</main>
+<section class="compare" id="comparePanel"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h2 style="font-size:14px;color:var(--navy);margin:0">DESIGN COMPARISON</h2><button class="small" id="closeCompare">Close</button></div><div id="compareContent">Save at least two designs to compare.</div></section>
+<footer>Prototype concept · Browser-based editing and scoring · NASA-related thresholds must be validated against the applicable standards before operational use.</footer>
+<div class="toast" id="toast"></div>
+<script>
+const defs=[
+ {type:'Sleep',color:'#dceeff',x:2,y:2,w:6,h:4,icon:'▰',noise:true},
+ {type:'Exercise',color:'#bdebdc',x:16,y:2,w:6,h:4,icon:'⌁',noise:true},
+ {type:'Medical',color:'#e6d9fa',x:2,y:9,w:5,h:4,icon:'✚'},
+ {type:'Food',color:'#fff0d1',x:17,y:9,w:5,h:4,icon:'♨'},
+ {type:'Work',color:'#d9f1e8',x:8,y:11,w:4,h:3,icon:'▣'},
+ {type:'Hygiene',color:'#dceeff',x:12,y:11,w:4,h:3,icon:'≈'},
+ {type:'Storage',color:'#eee5fb',x:18,y:13,w:4,h:2,icon:'◇'}
+];
+let zones=[],selected=null,showPaths=false,saved=[];
+const $=id=>document.getElementById(id);
+function clone(v){return JSON.parse(JSON.stringify(v))}
+function toast(msg){let t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+function loadSaved(){try{saved=JSON.parse(localStorage.getItem('habitat-studio-saves')||'[]')}catch(e){saved=[]}renderSaved()}
+function persistSaved(){localStorage.setItem('habitat-studio-saves',JSON.stringify(saved));renderSaved()}
+function init(){zones=defs.map((d,i)=>({...d,id:'z'+i}));$('shape').value='cylinder';renderPalette();renderZones();analyze();loadSaved()}
+function renderPalette(){ $('palette').innerHTML=defs.map(d=>`<button class="zone-add" data-type="${d.type}"><i class="swatch" style="background:${d.color}"></i>${d.icon} ${d.type}</button>`).join('');document.querySelectorAll('.zone-add').forEach(b=>b.onclick=()=>addZone(b.dataset.type))}
+function addZone(type){let d=defs.find(x=>x.type===type),n=zones.filter(z=>z.type===type).length;let z={...d,id:'z'+Date.now(),x:Math.min(2+(n%4)*4,18),y:Math.min(2+Math.floor(n/4)*5,12),w:d.w,h:d.h};zones.push(z);selected=z.id;renderZones();analyze()}
+function renderZones(){let h=$('habitat');h.querySelectorAll('.zone').forEach(e=>e.remove());h.className=$('shape').value;zones.forEach(z=>{let el=document.createElement('div');el.className='zone'+(z.id===selected?' selected':'');el.style.cssText=`left:${z.x/24*100}%;top:${z.y/16*100}%;width:${z.w/24*100}%;height:${z.h/16*100}%;background:${z.color}`;el.innerHTML=`<strong>${z.icon} ${z.type}</strong><small>${z.w} × ${z.h} m</small>${z.id===selected?'<i class="resize"></i>':''}`;el.dataset.id=z.id;el.addEventListener('pointerdown',startPointer);el.addEventListener('click',e=>{e.stopPropagation();selected=z.id;renderZones();$('selectedInfo').value=z.type+' · '+z.w+' × '+z.h+' m'});h.appendChild(el)});$('zoneCount').textContent=zones.length+' zones placed';$('metricZones').textContent=zones.length;$('selectedInfo').value=selected?(zones.find(z=>z.id===selected)?.type||'None selected'):'None selected';$('pathSvg').innerHTML='';if(showPaths)drawPaths()}
+$('habitat').addEventListener('click',e=>{if(e.target.id==='habitat'){selected=null;renderZones()}});
+let drag=null;
+function startPointer(e){e.stopPropagation();let el=e.currentTarget,id=el.dataset.id,z=zones.find(a=>a.id===id);selected=id;let resizing=e.target.classList.contains('resize');drag={id,resizing,startX:e.clientX,startY:e.clientY,x:z.x,y:z.y,w:z.w,h:z.h,rect:$('habitat').getBoundingClientRect()};el.setPointerCapture(e.pointerId);renderZones();$('selectedInfo').value=z.type+' · '+z.w+' × '+z.h+' m';}
+document.addEventListener('pointermove',e=>{if(!drag)return;let z=zones.find(a=>a.id===drag.id);let dx=Math.round((e.clientX-drag.startX)/drag.rect.width*24),dy=Math.round((e.clientY-drag.startY)/drag.rect.height*16);if(drag.resizing){z.w=Math.max(2,Math.min(24-drag.x,drag.w+dx));z.h=Math.max(2,Math.min(16-drag.y,drag.h+dy))}else{z.x=Math.max(0,Math.min(24-z.w,drag.x+dx));z.y=Math.max(0,Math.min(16-z.h,drag.y+dy))}renderZones();analyze()});
+document.addEventListener('pointerup',()=>drag=null);
+function deleteSelected(){if(!selected)return toast('Select a zone first');zones=zones.filter(z=>z.id!==selected);selected=null;renderZones();analyze()}
+$('deleteBtn').onclick=deleteSelected;document.addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&!['INPUT','SELECT'].includes(document.activeElement.tagName))deleteSelected()});
+function overlap(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y}
+function distance(a,b){let ax=a.x+a.w/2,ay=a.y+a.h/2,bx=b.x+b.w/2,by=b.y+b.h/2;return Math.hypot(ax-bx,ay-by)}
+function bfsReachable(startX,startY,blocked){let q=[[startX,startY]],seen=new Set([startX+','+startY]),dirs=[[1,0],[-1,0],[0,1],[0,-1]];while(q.length){let [x,y]=q.shift();if(y>=15&&x>=10&&x<=13)return true;for(let [dx,dy] of dirs){let nx=x+dx,ny=y+dy,k=nx+','+ny;if(nx>=0&&nx<24&&ny>=0&&ny<16&&!blocked.has(k)&&!seen.has(k)){seen.add(k);q.push([nx,ny])}}}return false}
+function analyze(){
+ let conflicts=0,issues=[],blocked=new Set();zones.forEach(z=>{for(let x=z.x;x<z.x+z.w;x++)for(let y=z.y;y<z.y+z.h;y++)blocked.add(x+','+y)});
+ for(let i=0;i<zones.length;i++)for(let j=i+1;j<zones.length;j++)if(overlap(zones[i],zones[j])){conflicts++;issues.push({level:'bad',text:`${zones[i].type} overlaps ${zones[j].type}. Move one zone to remove the conflict.`})}
+ let sleep=zones.find(z=>z.type==='Sleep'),exercise=zones.find(z=>z.type==='Exercise'),food=zones.find(z=>z.type==='Food'),hygiene=zones.find(z=>z.type==='Hygiene');
+ if(sleep&&exercise&&distance(sleep,exercise)<8)issues.push({level:'warning',text:'Sleep and Exercise are close. Increase separation to reduce noise disturbance.'});
+ if(food&&hygiene&&distance(food,hygiene)<6)issues.push({level:'warning',text:'Food and Hygiene are close. Consider separating clean and wet functions.'});
+ let crew=Math.max(1,Number($('crew').value)||1),height=Math.max(1,Number($('height').value)||2.5),area=zones.reduce((s,z)=>s+z.w*z.h,0),vol=area*height/crew;
+ let volumeOK=vol>=20; // illustrative project threshold only
+ if(!volumeOK)issues.push({level:'warning',text:`Estimated volume is ${vol.toFixed(1)} m³ per crew member. Review the mission volume assumption.`});
+ let exits=zones.filter(z=>{let x=Math.max(0,Math.min(23,Math.round(z.x+z.w/2))),y=Math.min(15,z.y+z.h);let candidates=[[x,y],[x,Math.max(0,z.y-1)],[Math.max(0,z.x-1),Math.round(z.y+z.h/2)],[Math.min(23,z.x+z.w),Math.round(z.y+z.h/2)]];return candidates.some(([sx,sy])=>bfsReachable(sx,sy,blocked))});
+ let exitOK=exits.length===zones.length&&zones.length>0;if(!exitOK)issues.push({level:'bad',text:'One or more zones may not have a clear grid path to the emergency exit.'});
+ if(!conflicts)issues.push({level:'ok',text:'No zone overlaps detected.'});
+ if(exitOK)issues.push({level:'ok',text:'All placed zones have a grid route to the emergency exit.'});
+ if(volumeOK)issues.push({level:'ok',text:'Estimated volume per crew meets the prototype target.'});
+ let score=Math.max(0,100-conflicts*18-(sleep&&exercise&&distance(sleep,exercise)<8?8:0)-(food&&hygiene&&distance(food,hygiene)<6?6:0)-(!volumeOK?12:0)-(!exitOK?20:0));
+ $('score').textContent=score;$('scoreBar').style.width=score+'%';$('scoreLabel').textContent=score>=85?'Strong preliminary layout':score>=65?'Layout needs some improvements':'Review safety and layout conflicts';
+ $('metricConflicts').textContent=conflicts;$('metricVolume').textContent=vol.toFixed(1)+' m³';$('metricExit').textContent=exitOK?'Pass':'Review';
+ $('checks').innerHTML=issues.slice(0,6).map(i=>`<div class="check ${i.level}"><i class="dot"></i><span>${i.text}</span></div>`).join('');
+ $('tip').textContent=issues.find(i=>i.level!=='ok')?.text||'Good progress. Review the design against your mission-specific requirements.';
+ window.currentAnalysis={score,conflicts,vol,exitOK,issues};
+}
+function drawPaths(){let svg=$('pathSvg');let paths=[];zones.forEach(z=>{let x=(z.x+z.w/2)/24*100,y=(z.y+z.h)/16*100;paths.push(`<path d="M ${x} ${y} L 50 88" stroke="#16866a" stroke-width=".45" stroke-dasharray="1.4 1.1" fill="none" opacity=".8"/>`)});svg.innerHTML=paths.join('')}
+$('pathsBtn').onclick=()=>{showPaths=!showPaths;$('pathsBtn').textContent=showPaths?'Hide exit paths':'Show exit paths';renderZones()};
+['crew','duration','height','shape','mission'].forEach(id=>$(id).addEventListener('input',()=>{renderZones();analyze()}));
+function snapshot(){return {name:$('mission').value||'Untitled habitat',crew:Number($('crew').value),duration:Number($('duration').value),height:Number($('height').value),shape:$('shape').value,zones:clone(zones),analysis:clone(window.currentAnalysis),date:new Date().toLocaleString()}}
+$('saveBtn').onclick=()=>{let s=snapshot();saved.unshift(s);saved=saved.slice(0,8);persistSaved();toast('Design saved in this browser')};
+function renderSaved(){$('savedList').innerHTML=saved.length?saved.map((s,i)=>`<div class="saved-item"><span><b>${escapeHtml(s.name)}</b><br><small>${s.date} · Score ${s.analysis.score}</small></span><span><button class="small" data-load="${i}">Load</button></span></div>`).join(''):'<span class="hint">No saved designs yet.</span>';document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>loadDesign(Number(b.dataset.load)))}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function loadDesign(i){let s=saved[i];if(!s)return;$('mission').value=s.name;$('crew').value=s.crew;$('duration').value=s.duration;$('height').value=s.height;$('shape').value=s.shape;zones=clone(s.zones);selected=null;renderZones();analyze();toast('Design loaded')}
+$('resetBtn').onclick=()=>{if(confirm('Reset the current habitat layout?')){init();toast('Layout reset')}};
+$('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(snapshot(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='habitat-layout.json';a.click();URL.revokeObjectURL(a.href);toast('JSON exported')};
+$('compareBtn').onclick=()=>{let p=$('comparePanel');p.classList.add('show');let a=saved[0],b=saved[1];$('compareContent').innerHTML=a&&b?`<table><tr><th>Metric</th><th>${escapeHtml(a.name)}</th><th>${escapeHtml(b.name)}</th></tr><tr><td>Score</td><td>${a.analysis.score}/100</td><td>${b.analysis.score}/100</td></tr><tr><td>Crew / duration</td><td>${a.crew} / ${a.duration} days</td><td>${b.crew} / ${b.duration} days</td></tr><tr><td>Volume per crew</td><td>${a.analysis.vol.toFixed(1)} m³</td><td>${b.analysis.vol.toFixed(1)} m³</td></tr><tr><td>Zone conflicts</td><td>${a.analysis.conflicts}</td><td>${b.analysis.conflicts}</td></tr><tr><td>Exit access</td><td>${a.analysis.exitOK?'Pass':'Review'}</td><td>${b.analysis.exitOK?'Pass':'Review'}</td></tr></table>`:'Save at least two designs to compare their scores and safety metrics.';p.scrollIntoView({behavior:'smooth'})};
+$('closeCompare').onclick=()=>$('comparePanel').classList.remove('show');
+init();
+</script>
+</body></html>
